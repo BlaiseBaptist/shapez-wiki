@@ -49,7 +49,7 @@ const NAV = [['/buildings/', 'Buildings'], ['/levels/', 'Levels'], ['/upgrades/'
 function page({ title, body, crumbs = [], desc = '', scripts = '' }) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)} · shapez.io Wiki</title><meta name="description" content="${esc(desc)}">
-<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="${asset('style.css')}"></head>
+<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="${asset('base.css')}"><link rel="stylesheet" href="${asset('style.css')}"></head>
 <body><header class="top"><a class="brand" href="/"><img src="/favicon.svg" alt="">shapez.io&nbsp;Wiki</a>
 <nav>${NAV.map(([h, l]) => `<a href="${h}">${l}</a>`).join('')}${SISTERS.map(([h, l]) => `<a class="sister" href="${h}">${l}&nbsp;Wiki&nbsp;↗</a>`).join('')}</nav>
 <div class="search"><input id="q" type="search" placeholder="Search…  ( / )" autocomplete="off"><div id="results"></div></div></header>
@@ -163,14 +163,14 @@ ${ex('Painter (red)', 'RuCuRuCu:Sw------', ops.paint('RuCuRuCu:Sw------', 'r'))}
 }
 
 function labPage() {
-  const colorBtns = Object.entries(COLORS).map(([k, [n, hex]]) => `<button data-paint="${k}" title="Paint ${n}"><span class="dot" style="background:${hex}"></span>${n}</button>`).join('');
+  const colorBtns = Object.entries(COLORS).map(([k, [n, hex]]) => `<button class="btn" data-paint="${k}" title="Paint ${n}"><span class="dot" style="background:${hex}"></span>${n}</button>`).join('');
   const body = `<h1>Shape Lab</h1><p class="muted">Type a shape code, or click any shape on the wiki. Apply building operations to see what comes out. Click a result to keep working on it.</p>
 <div class="lab"><label>Shape <input id="code" value="CuRuSuWu" spellcheck="false" autocomplete="off"></label><span id="valid"></span>
 <div id="view"></div><p id="desc" class="muted"></p>
-<div class="labops"><button data-op="rotateCW">Rotate ↻</button><button data-op="rotateCCW">Rotate ↺</button><button data-op="rotate180">Rotate 180°</button>
-<button data-op="cut">Cut halves</button><button data-op="cutQuad">Cut quad</button></div>
+<div class="labops"><button class="btn" data-op="rotateCW">Rotate ↻</button><button class="btn" data-op="rotateCCW">Rotate ↺</button><button class="btn" data-op="rotate180">Rotate 180°</button>
+<button class="btn" data-op="cut">Cut halves</button><button class="btn" data-op="cutQuad">Cut quad</button></div>
 <div class="labops">${colorBtns}</div>
-<div class="labops"><label>Stack this on top <input id="top" value="----CuCu" spellcheck="false" autocomplete="off"></label><button data-op="stack">Stack</button></div>
+<div class="labops"><label>Stack this on top <input id="top" value="----CuCu" spellcheck="false" autocomplete="off"></label><button class="btn" data-op="stack">Stack</button></div>
 <h3>Result</h3><div id="out" class="schips"></div></div>`;
   write('lab/index.html', page({ title: 'Shape Lab', crumbs: [['/', 'Home'], [null, 'Shape Lab']], desc: 'Render any shapez.io shape code and try the cutter, rotator, stacker and painter on it.',
     body, scripts: `<script type="module" src="${asset('lab.js')}"></script>` }));
@@ -203,9 +203,9 @@ function searchIndex() {
 
 // ---------- run ----------
 fs.mkdirSync(path.join(OUT, 'assets'), { recursive: true });
-for (const f of ['style.css', 'app.js', 'shape.js', 'lab.js']) fs.copyFileSync(path.join(ROOT, 'gen', f), path.join(OUT, 'assets', f));
+for (const f of ['base.css', 'style.css', 'app.js', 'shape.js', 'lab.js']) fs.copyFileSync(path.join(ROOT, 'gen', f), path.join(OUT, 'assets', f));
 fs.copyFileSync(path.join(ROOT, 'assets/logo.png'), path.join(OUT, 'logo.png'));
 fs.copyFileSync(path.join(ROOT, 'assets/icon.svg'), path.join(OUT, 'favicon.svg'));
 home(); buildingsIndex(); for (const b of B) buildingPage(b); levelsPage(); upgradesPage(); shapesPage(); labPage(); tipsPage(); searchIndex();
-write('404.html', page({ title: 'Not found', body: `<h1>Not found</h1><p>${shapeLink('----CuCu', 96)}</p><p>That page was cut in half. Try the search above, or go <a href="/">home</a>.</p>` }));
+write('404.html', page({ title: 'Not found', body: `<section class="notfound"><h1>Not found</h1><p>${shapeLink('----CuCu', 96)}</p><p>That page was cut in half. Try the search above, or go <a href="/">home</a>.</p></section>` }));
 console.log(`site: ${B.length} buildings, ${data.levels.length} levels → ${OUT}`);

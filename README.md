@@ -56,3 +56,8 @@ the `com.blaise.shapez-wiki.serve` launchd job and checks that it answers.
 
 shapez.io is © tobspr Games and licensed under GPL-3.0; this site is not
 affiliated with them.
+
+
+## Shared styling
+
+`gen/base.css` is the design system shared by the Mindustry, Factorio and shapez.io wikis (header, nav, sister links, search, tables, chips, cards, buttons, forms, footer, 404). It is byte-identical in all three repos and uses only CSS variables for color; each site's `gen/style.css` defines its own palette in `:root` plus site-specific rules. The canonical copy lives in mindustry-wiki: edit it there and run `scripts/sync-base-css.sh` (copies it into the two sister checkouts). `tests/base-css.test.mjs` guards against hard-coded colors in base.css and a palette missing any contract variable.

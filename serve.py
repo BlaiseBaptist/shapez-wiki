@@ -4,15 +4,55 @@
 GET/HEAD only; no directory listings; no dotfiles; never follows paths outside the site
 root; custom 404 page; conservative security headers.
 
-Usage: serve.py [port=8750] [site root=build/site] [bind host=127.0.0.1]
+Usage: serve.py [port=8750] [site root=build/site] [bind host=127.0.0.1] [--dev|--prod]
+Dev mode (any port other than 8750, a non-loopback host, --dev or WIKI_DEV=1) injects a purple
+dev theme so a dev server is never mistaken for the live site; --prod / WIKI_DEV=0 disables it.
 """
-import http.server, os, socketserver, sys
+import http.server, io, os, re, socketserver, sys, urllib.parse
 from pathlib import Path
 
-ARGS = sys.argv[1:]
-PORT = int(ARGS[0]) if len(ARGS) > 0 else 8750
-ROOT = Path(ARGS[1] if len(ARGS) > 1 else Path(__file__).parent / "build" / "site").resolve()
-HOST = ARGS[2] if len(ARGS) > 2 else os.environ.get("BIND_HOST", "127.0.0.1")
+def parse_config(argv=None):
+    """Parse CLI args and env for port, site root, bind host, and dev-server mode."""
+    argv = list(sys.argv[1:] if argv is None else argv)
+    flags = {a for a in argv if a in ("--dev", "--prod")}
+    pos = [a for a in argv if a not in ("--dev", "--prod")]
+    port = int(pos[0]) if len(pos) > 0 else 8750
+    root = Path(pos[1] if len(pos) > 1 else Path(__file__).parent / "build" / "site").resolve()
+    host = pos[2] if len(pos) > 2 else os.environ.get("BIND_HOST", "127.0.0.1")
+    env = os.environ.get("WIKI_DEV", os.environ.get("DEV", "")).strip().lower()
+    if "--prod" in flags or env in ("0", "false", "no", "off"):
+        dev = False
+    elif "--dev" in flags or env in ("1", "true", "yes", "on"):
+        dev = True
+    else:
+        dev = port != 8750 or host != "127.0.0.1"
+    return root, port, host, dev
+
+
+ROOT, PORT, HOST, DEV = parse_config()
+
+DEV_CSS = """
+:root{--bg:#15142a;--panel:#1f1e3a;--panel2:#292749;--line:#43417c;--fg:#e9ebfa;--muted:#a9abcf;--accent:#b79cff;--accent2:#7fd6e0;--link:#9cc6ff;--focus:#b79cff;--header-bg:#100f24ee;--code-bg:#110f25;--code-inline:#2c2a52;--inset:#121128;--row-hover:#2c2a52;--btn-bg:#272a5a;--btn-hover:#343a7a;--btn-line:#6a82e6;--on-bg:#303670;--dev-glow:#6a82ff3a}
+body{background:radial-gradient(circle at top center,var(--dev-glow) 0%,var(--bg) 520px)}
+header.top{box-shadow:0 2px 18px var(--dev-glow)}
+.brand::after{content:"DEV";font-size:.66rem;line-height:1;letter-spacing:.08em;padding:.22em .5em;border-radius:99px;background:#552b96;border:1px solid #d4b2ff;color:#f7f0ff;font-weight:700}
+footer{background:var(--code-bg)}
+""".strip().encode()
+DEV_STYLE_TAG = b'<style id="dev-theme">' + DEV_CSS + b"</style>"
+_HEAD_END_RE = re.compile(rb"</head>", re.IGNORECASE)
+_BODY_START_RE = re.compile(rb"<body\b", re.IGNORECASE)
+
+
+def inject_dev_theme(body):
+    """Inject the purplish dev-theme stylesheet into an HTML payload."""
+    if b'id="dev-theme"' in body:
+        return body
+    if _HEAD_END_RE.search(body):
+        return _HEAD_END_RE.sub(DEV_STYLE_TAG + b"</head>", body, count=1)
+    if _BODY_START_RE.search(body):
+        return _BODY_START_RE.sub(DEV_STYLE_TAG + b"<body", body, count=1)
+    return DEV_STYLE_TAG + body
+
 
 HEADERS = {
     "X-Content-Type-Options": "nosniff",
@@ -34,14 +74,47 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def end_headers(self):
         for k, v in HEADERS.items():
             self.send_header(k, v)
-        # versioned assets (?v=hash) can be cached for good
-        if self.path.startswith("/assets/") and "?v=" in self.path:
+        # versioned assets (?v=hash) can be cached for good in prod; dev revalidates cleanly
+        if DEV:
+            self.send_header("Cache-Control", "no-store")
+        elif self.path.startswith("/assets/") and "?v=" in self.path:
             self.send_header("Cache-Control", "public, max-age=31536000, immutable")
         elif self.path.startswith("/icons/"):
             self.send_header("Cache-Control", "public, max-age=3600")
         else:
             self.send_header("Cache-Control", "no-cache")
         super().end_headers()
+
+    def _dev_html_path(self):
+        raw_path = urllib.parse.unquote(self.path.split("?", 1)[0].split("#", 1)[0])
+        target = Path(self.translate_path(self.path))
+        if target.is_dir():
+            if not raw_path.endswith("/"):
+                return None
+            for index in ("index.html", "index.htm"):
+                candidate = (target / index).resolve()
+                if candidate.is_file() and ROOT in candidate.parents:
+                    return candidate
+            return None
+        if target.is_file() and target.suffix.lower() in (".html", ".htm"):
+            return target
+        return None
+
+    def send_head(self):
+        if DEV:
+            html_file = self._dev_html_path()
+            if html_file is not None:
+                try:
+                    body = inject_dev_theme(html_file.read_bytes())
+                except OSError:
+                    self.send_error(404)
+                    return None
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                return io.BytesIO(body)
+        return super().send_head()
 
     def translate_path(self, path):
         p = Path(super().translate_path(path)).resolve()
@@ -58,6 +131,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         page = ROOT / "404.html"
         if code == 404 and page.is_file():
             body = page.read_bytes()
+            if DEV:
+                body = inject_dev_theme(body)
             self.send_response(404)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
