@@ -46,6 +46,7 @@ Live site: <https://shapez.tail2b35ba.ts.net>. A dedicated userspace Tailscale n
 Funnels to the shared nginx proxy for the sister wikis
 ([factorio-wiki/hosting/nginx.conf](https://github.com/BlaiseBaptist/factorio-wiki/blob/main/hosting/nginx.conf)),
 which sends `shapez.*` to `serve.py` on 8750 (`hosting/com.blaise.shapez-wiki.serve.plist`).
+`hosting/com.blaise.shapez-wiki.build.plist` rebuilds the site nightly at 06:17.
 Every page header and footer links to the sister
 [Factorio](https://factorio.tail2b35ba.ts.net) and
 [Mindustry](https://mindustry.tail2b35ba.ts.net) wikis.
