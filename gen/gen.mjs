@@ -43,16 +43,18 @@ const CATS = [['regular', 'Regular layer'], ['wires', 'Wires layer'], ['special'
 const unlockedBy = new Map(); // reward → [[building, variant]]
 for (const b of B) for (const v of b.variants) if (v.unlock?.reward) (unlockedBy.get(v.unlock.reward) ?? unlockedBy.set(v.unlock.reward, []).get(v.unlock.reward)).push([b, v]);
 
+// Sister wikis on the same machine, each on its own tailnet name (factorio-wiki/hosting/nginx.conf).
+const SISTERS = [['https://factorio.tail2b35ba.ts.net/', 'Factorio'], ['https://mindustry.tail2b35ba.ts.net/', 'Mindustry']];
 const NAV = [['/buildings/', 'Buildings'], ['/levels/', 'Levels'], ['/upgrades/', 'Upgrades'], ['/shapes/', 'Shapes & Colors'], ['/lab/', 'Shape Lab'], ['/tips/', 'Tips']];
 function page({ title, body, crumbs = [], desc = '', scripts = '' }) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)} · shapez.io Wiki</title><meta name="description" content="${esc(desc)}">
 <link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="${asset('style.css')}"></head>
 <body><header class="top"><a class="brand" href="/"><img src="/favicon.svg" alt="">shapez.io&nbsp;Wiki</a>
-<nav>${NAV.map(([h, l]) => `<a href="${h}">${l}</a>`).join('')}</nav>
+<nav>${NAV.map(([h, l]) => `<a href="${h}">${l}</a>`).join('')}${SISTERS.map(([h, l]) => `<a class="sister" href="${h}">${l}&nbsp;Wiki&nbsp;↗</a>`).join('')}</nav>
 <div class="search"><input id="q" type="search" placeholder="Search…  ( / )" autocomplete="off"><div id="results"></div></div></header>
 <main>${crumbs.length ? `<div class="crumbs">${crumbs.map(([h, l]) => h ? `<a href="${h}">${esc(l)}</a>` : `<span>${esc(l)}</span>`).join(' › ')}</div>` : ''}${body}</main>
-<footer>Generated from shapez.io <b>${esc(data.version)}</b>${data.commit ? ` (<a href="https://github.com/tobspr-games/shapez.io/tree/${esc(data.commit)}">${esc(data.commit.slice(0, 7))}</a>)` : ''} game source · built ${new Date().toISOString().slice(0, 10)} · not affiliated with tobspr Games<br>Sister wikis: <a href="https://blaises-mini.tail2b35ba.ts.net:10000/factorio/">Factorio</a> · <a href="https://blaises-mini.tail2b35ba.ts.net:10000/">Mindustry</a></footer>
+<footer>Generated from shapez.io <b>${esc(data.version)}</b>${data.commit ? ` (<a href="https://github.com/tobspr-games/shapez.io/tree/${esc(data.commit)}">${esc(data.commit.slice(0, 7))}</a>)` : ''} game source · built ${new Date().toISOString().slice(0, 10)} · not affiliated with tobspr Games<br>Sister wikis: ${SISTERS.map(([h, l]) => `<a href="${h}">${l}</a>`).join(' · ')}</footer>
 <script src="${asset('app.js')}" defer></script>${scripts}</body></html>`;
 }
 function write(rel, html) {

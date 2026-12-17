@@ -43,7 +43,12 @@ npm test             # shape logic, dumper and generated site (needs ./build.sh 
 
 Live site: <https://shapez.tail2b35ba.ts.net>. A dedicated userspace Tailscale node
 (`hosting/com.blaise.tailscaled-shapez.plist`, state in `~/.local/state/ts-shapez`)
-Funnels straight to `serve.py` (`hosting/com.blaise.shapez-wiki.serve.plist`).
+Funnels to the shared nginx proxy for the sister wikis
+([factorio-wiki/hosting/nginx.conf](https://github.com/BlaiseBaptist/factorio-wiki/blob/main/hosting/nginx.conf)),
+which sends `shapez.*` to `serve.py` on 8750 (`hosting/com.blaise.shapez-wiki.serve.plist`).
+Every page header and footer links to the sister
+[Factorio](https://factorio.tail2b35ba.ts.net) and
+[Mindustry](https://mindustry.tail2b35ba.ts.net) wikis.
 
 Deploy: `./deploy.sh` fast-forwards to `origin/main`, runs `build.sh`, restarts
 the `com.blaise.shapez-wiki.serve` launchd job and checks that it answers.
