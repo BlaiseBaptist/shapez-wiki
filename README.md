@@ -35,11 +35,15 @@ npm test             # shape logic, dumper and generated site (needs ./build.sh 
 
 ## Hosting
 
-- `serve.py` serves `build/site` on 127.0.0.1:8748 (static files GET/HEAD only,
+- `serve.py` serves `build/site` on 127.0.0.1:8750 (static files GET/HEAD only,
   no directory listings, no dotfiles, security headers). Put it behind a
   reverse proxy or tunnel (for example Tailscale Funnel) to expose it.
 - Run `build.sh` on a schedule (cron, launchd, systemd timer) to keep the site
   current. Only one build runs at a time.
+
+Live site: <https://shapez.tail2b35ba.ts.net>. A dedicated userspace Tailscale node
+(`hosting/com.blaise.tailscaled-shapez.plist`, state in `~/.local/state/ts-shapez`)
+Funnels straight to `serve.py` (`hosting/com.blaise.shapez-wiki.serve.plist`).
 
 Deploy: `./deploy.sh` fast-forwards to `origin/main`, runs `build.sh`, restarts
 the `com.blaise.shapez-wiki.serve` launchd job and checks that it answers.

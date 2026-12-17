@@ -4,13 +4,13 @@
 GET/HEAD only; no directory listings; no dotfiles; never follows paths outside the site
 root; custom 404 page; conservative security headers.
 
-Usage: serve.py [port=8748] [site root=build/site] [bind host=127.0.0.1]
+Usage: serve.py [port=8750] [site root=build/site] [bind host=127.0.0.1]
 """
 import http.server, os, socketserver, sys
 from pathlib import Path
 
 ARGS = sys.argv[1:]
-PORT = int(ARGS[0]) if len(ARGS) > 0 else 8748
+PORT = int(ARGS[0]) if len(ARGS) > 0 else 8750
 ROOT = Path(ARGS[1] if len(ARGS) > 1 else Path(__file__).parent / "build" / "site").resolve()
 HOST = ARGS[2] if len(ARGS) > 2 else os.environ.get("BIND_HOST", "127.0.0.1")
 

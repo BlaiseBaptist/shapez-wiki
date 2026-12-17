@@ -10,9 +10,9 @@ main() {
   ./build.sh
   launchctl kickstart -k "gui/$(id -u)/com.blaise.shapez-wiki.serve"
   for _ in 1 2 3 4 5 6 7 8 9 10; do
-    if curl -fsS -o /dev/null http://127.0.0.1:8748/; then echo "deployed $(git rev-parse --short HEAD)"; return; fi
+    if curl -fsS -o /dev/null http://127.0.0.1:8750/; then echo "deployed $(git rev-parse --short HEAD)"; return; fi
     sleep 1
   done
-  echo "server did not answer on 127.0.0.1:8748" >&2; return 1
+  echo "server did not answer on 127.0.0.1:8750" >&2; return 1
 }
 main "$@"

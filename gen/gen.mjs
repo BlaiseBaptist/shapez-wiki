@@ -52,7 +52,7 @@ function page({ title, body, crumbs = [], desc = '', scripts = '' }) {
 <nav>${NAV.map(([h, l]) => `<a href="${h}">${l}</a>`).join('')}</nav>
 <div class="search"><input id="q" type="search" placeholder="Search…  ( / )" autocomplete="off"><div id="results"></div></div></header>
 <main>${crumbs.length ? `<div class="crumbs">${crumbs.map(([h, l]) => h ? `<a href="${h}">${esc(l)}</a>` : `<span>${esc(l)}</span>`).join(' › ')}</div>` : ''}${body}</main>
-<footer>Generated from shapez.io <b>${esc(data.version)}</b>${data.commit ? ` (<a href="https://github.com/tobspr-games/shapez.io/tree/${esc(data.commit)}">${esc(data.commit.slice(0, 7))}</a>)` : ''} game source · built ${new Date().toISOString().slice(0, 10)} · not affiliated with tobspr Games</footer>
+<footer>Generated from shapez.io <b>${esc(data.version)}</b>${data.commit ? ` (<a href="https://github.com/tobspr-games/shapez.io/tree/${esc(data.commit)}">${esc(data.commit.slice(0, 7))}</a>)` : ''} game source · built ${new Date().toISOString().slice(0, 10)} · not affiliated with tobspr Games<br>Sister wikis: <a href="https://blaises-mini.tail2b35ba.ts.net:10000/factorio/">Factorio</a> · <a href="https://blaises-mini.tail2b35ba.ts.net:10000/">Mindustry</a></footer>
 <script src="${asset('app.js')}" defer></script>${scripts}</body></html>`;
 }
 function write(rel, html) {
