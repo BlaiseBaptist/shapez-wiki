@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Rebuild the wiki: update the shapez.io source ($SHAPEZ_REF, default master), dump game data, generate the static site.
+set -euo pipefail
+cd "$(dirname "$0")"
+export PATH="/opt/homebrew/bin:$PATH"
+# One build at a time: concurrent runs share build/next and would clobber each other.
+mkdir -p build
+if ! mkdir build/.lock 2>/dev/null; then
+  pid="$(cat build/.lock/pid 2>/dev/null || true)"
+  if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then echo "another build (pid $pid) is running" >&2; exit 1; fi
+  rm -rf build/.lock && mkdir build/.lock
+fi
+echo $$ > build/.lock/pid
+trap 'rm -rf build/.lock' EXIT
+REF="${SHAPEZ_REF:-master}"
+SRC=vendor/shapez.io
+mkdir -p vendor
+if [[ -d $SRC/.git ]]; then
+  git -C $SRC fetch -q --depth 1 origin "$REF" && git -C $SRC checkout -q --detach FETCH_HEAD
+else
+  git clone -q --depth 1 --branch "$REF" https://github.com/tobspr-games/shapez.io $SRC
+fi
+[[ -d node_modules/yaml ]] || npm ci --silent || npm install --silent
+rm -rf build/next && mkdir -p build/next
+node dumper/dump.mjs $SRC build/data.json build/next/icons
+OUT=build/next node gen/gen.mjs
+# atomic-ish swap so the live site never serves a half-built tree
+rm -rf build/old; [[ -d build/site ]] && mv build/site build/old; mv build/next build/site; rm -rf build/old
+echo "built shapez.io $(cat $SRC/version) ($(git -C $SRC rev-parse --short HEAD)) at $(date)"

@@ -1,0 +1,11 @@
+{
+  "name": "shapez-wiki",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dump": "node dumper/dump.mjs vendor/shapez.io build/data.json build/next/icons",
+    "build": "node gen/gen.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": { "yaml": "^2.6.0" }
+}
