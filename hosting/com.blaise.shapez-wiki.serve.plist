@@ -3,8 +3,9 @@
 <plist version="1.0"><dict>
 <key>Label</key><string>com.blaise.shapez-wiki.serve</string>
 <key>ProgramArguments</key><array>
-<string>/opt/homebrew/bin/python3</string><string>/Users/blaise/shapez-wiki/serve.py</string><string>8750</string><string>/Users/blaise/shapez-wiki/build/site</string>
+<string>/Users/blaise/shapez-wiki/packages/wiki-serve/target/release/wiki-serve</string><string>8750</string><string>/Users/blaise/shapez-wiki/build/site</string>
 </array>
+<key>WorkingDirectory</key><string>/Users/blaise/shapez-wiki</string>
 <key>RunAtLoad</key><true/><key>KeepAlive</key><true/>
 <key>StandardErrorPath</key><string>/Users/blaise/shapez-wiki/logs/serve.log</string>
 </dict></plist>

@@ -24,20 +24,20 @@ An ad-free shapez.io reference generated from the game's own source, in the styl
 ## Build, test, serve, deploy
 
 - `./build.sh`: full rebuild. `npm run dump` and `npm run build` run the two steps separately (`dump` needs `vendor/shapez.io`).
-- `npm test`: shape logic, dumper, serve dev mode, shared tests and a full site build. The dumper and site tests skip without
+- `npm test`: shape logic, dumper, shared tests (including the server) and a full site build. The dumper and site tests skip without
   `vendor/shapez.io`, so run `./build.sh` once first.
-- `./serve.py [port] [root] [host]` serves `build/site` (defaults: 8750, `build/site`, 127.0.0.1 or `BIND_HOST`). GET/HEAD only, no
-  directory listings or dotfiles, security headers. Any other port or non-loopback host turns on the purple dev theme (`--dev` /
-  `--prod` force it).
-- `./deploy.sh` fast-forwards to `origin/main`, runs `build.sh`, kickstarts `com.blaise.shapez-wiki.serve` and checks
+- `packages/wiki-serve/target/release/wiki-serve [port] [root] [host]` (Rust, `packages/wiki-serve`, built by `build.sh`) serves `build/site` (defaults: 8750, `build/site`, 127.0.0.1 or `BIND_HOST`). GET/HEAD only, no
+  directory listings or dotfiles, security headers. Any other port or non-loopback host turns on the dev theme in `hosting/dev-theme.css` (`--dev` /
+  `--prod` force it). The default port is in `hosting/serve.conf`.
+- `./deploy.sh` fast-forwards to `origin/main`, runs `build.sh`, installs or kickstarts `com.blaise.shapez-wiki.serve` and checks
   `127.0.0.1:8750`.
 
 ## Hosting
 
-- launchd jobs in `hosting/`: `com.blaise.shapez-wiki.serve` (`serve.py` on 127.0.0.1:8750) and `com.blaise.shapez-wiki.build`
+- launchd jobs in `hosting/`: `com.blaise.shapez-wiki.serve` (the server on 127.0.0.1:8750) and `com.blaise.shapez-wiki.build`
   (nightly rebuild at 06:17).
 - This wiki is its own userspace Tailscale node (`com.blaise.tailscaled-shapez`, state in `~/.local/state/ts-shapez`). Its Funnel
-  points straight at `serve.py`.
+  points straight at the server.
 - The [Factorio README](https://github.com/BlaiseBaptist/factorio-wiki#hosting-one-tailscale-node-per-wiki) lists every wiki's
   node and port.
 - The header **Wikis** link (footer: **Other wikis**) opens `/wikis/`, which lists every sister wiki.
@@ -45,7 +45,9 @@ An ad-free shapez.io reference generated from the game's own source, in the styl
 ## Shared files
 
 Byte-identical in every wiki repo: `gen/base.css` (design system: header, nav, Wikis link, search, tables, chips, cards, forms,
-footer, 404), `gen/wikis.mjs` (the list behind `/wikis/`) and their tests (`tests/base-css.test.mjs`, `tests/wikis.test.mjs`).
+footer, 404), `gen/wikis.mjs` (the list behind `/wikis/`) and their tests (`tests/base-css.test.mjs`, `tests/wikis.test.mjs`), and the static server `packages/wiki-serve` with
+`tests/wiki-serve.test.mjs` and `tests/helpers/wiki-serve.mjs`. `hosting/serve.conf` (port) and `hosting/dev-theme.css` are this
+site's own.
 `base.css` uses only CSS variables for color; each site's `gen/style.css` defines its palette in `:root`. The canonical copies live
 in mindustry-wiki: edit them there and run its `scripts/sync-shared.sh`, which copies them into every sister checkout.
 
