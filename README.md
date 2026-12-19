@@ -36,10 +36,8 @@ An ad-free shapez.io reference generated from the game's own source, in the styl
 
 - launchd jobs in `hosting/`: `com.blaise.shapez-wiki.serve` (`serve.py` on 127.0.0.1:8750) and `com.blaise.shapez-wiki.build`
   (nightly rebuild at 06:17).
-- This wiki is its own userspace Tailscale node (`com.blaise.tailscaled-shapez`, state in `~/.local/state/ts-shapez`). It Funnels to
-  the nginx proxy on 127.0.0.1:8740, shared with Mindustry and Factorio
-  ([factorio-wiki/hosting/nginx.conf](https://github.com/BlaiseBaptist/factorio-wiki/blob/main/hosting/nginx.conf)), which sends
-  `shapez.*` to `serve.py`.
+- This wiki is its own userspace Tailscale node (`com.blaise.tailscaled-shapez`, state in `~/.local/state/ts-shapez`). Its Funnel
+  points straight at `serve.py`.
 - The [Factorio README](https://github.com/BlaiseBaptist/factorio-wiki#hosting-one-tailscale-node-per-wiki) lists every wiki's
   node and port.
 - The header **Wikis** link (footer: **Other wikis**) opens `/wikis/`, which lists every sister wiki.
