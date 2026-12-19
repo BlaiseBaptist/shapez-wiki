@@ -43,13 +43,14 @@ npm test             # shape logic, dumper and generated site (needs ./build.sh 
 
 Live site: <https://shapez.tail2b35ba.ts.net>. A dedicated userspace Tailscale node
 (`hosting/com.blaise.tailscaled-shapez.plist`, state in `~/.local/state/ts-shapez`)
-Funnels to the shared nginx proxy for the sister wikis
+Funnels to the nginx proxy that the first three wikis share
 ([factorio-wiki/hosting/nginx.conf](https://github.com/BlaiseBaptist/factorio-wiki/blob/main/hosting/nginx.conf)),
 which sends `shapez.*` to `serve.py` on 8750 (`hosting/com.blaise.shapez-wiki.serve.plist`).
+The [Factorio README](https://github.com/BlaiseBaptist/factorio-wiki#hosting-one-tailscale-node-per-wiki)
+lists every wiki's node and port.
 `hosting/com.blaise.shapez-wiki.build.plist` rebuilds the site nightly at 06:17.
-Every page header and footer links to the sister
-[Factorio](https://factorio.tail2b35ba.ts.net) and
-[Mindustry](https://mindustry.tail2b35ba.ts.net) wikis.
+The **Wikis** link in every page header (and **Other wikis** in the footer)
+opens `/wikis/`, which lists every sister wiki.
 
 Deploy: `./deploy.sh` fast-forwards to `origin/main`, runs `build.sh`, restarts
 the `com.blaise.shapez-wiki.serve` launchd job and checks that it answers.
@@ -58,6 +59,6 @@ shapez.io is © tobspr Games and licensed under GPL-3.0; this site is not
 affiliated with them.
 
 
-## Shared styling
+## Shared files
 
-`gen/base.css` is the design system shared by the Mindustry, Factorio and shapez.io wikis (header, nav, sister links, search, tables, chips, cards, buttons, forms, footer, 404). It is byte-identical in all three repos and uses only CSS variables for color; each site's `gen/style.css` defines its own palette in `:root` plus site-specific rules. The canonical copy lives in mindustry-wiki: edit it there and run `scripts/sync-base-css.sh` (copies it into the two sister checkouts). `tests/base-css.test.mjs` guards against hard-coded colors in base.css and a palette missing any contract variable.
+These files are byte-identical in every wiki repo: `gen/base.css`, the design system (header, nav, the Wikis link, search, tables, chips, cards, buttons, forms, footer, 404); `gen/wikis.mjs`, the list of wikis behind `/wikis/`; and the tests guarding them (`tests/base-css.test.mjs`, `tests/wikis.test.mjs`). base.css uses only CSS variables for color; each site's `gen/style.css` defines its own palette in `:root` plus site-specific rules. The canonical copies live in mindustry-wiki: edit them there and run its `scripts/sync-shared.sh`, which copies them into every sister checkout.

@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import crypto from 'node:crypto';
 import path from 'node:path';
 import { svg, describe, COLORS, SUBSHAPES, mix, ops } from './shape.js';
+import { WIKIS_NAV, wikisFooterLink, wikisBody } from './wikis.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const DATA = process.env.DATA ?? path.join(ROOT, 'build/data.json');
@@ -43,18 +44,16 @@ const CATS = [['regular', 'Regular layer'], ['wires', 'Wires layer'], ['special'
 const unlockedBy = new Map(); // reward → [[building, variant]]
 for (const b of B) for (const v of b.variants) if (v.unlock?.reward) (unlockedBy.get(v.unlock.reward) ?? unlockedBy.set(v.unlock.reward, []).get(v.unlock.reward)).push([b, v]);
 
-// Sister wikis on the same machine, each on its own tailnet name (factorio-wiki/hosting/nginx.conf).
-const SISTERS = [['https://factorio.tail2b35ba.ts.net/', 'Factorio'], ['https://mindustry.tail2b35ba.ts.net/', 'Mindustry']];
 const NAV = [['/buildings/', 'Buildings'], ['/levels/', 'Levels'], ['/upgrades/', 'Upgrades'], ['/shapes/', 'Shapes & Colors'], ['/lab/', 'Shape Lab'], ['/tips/', 'Tips']];
 function page({ title, body, crumbs = [], desc = '', scripts = '' }) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)} · shapez.io Wiki</title><meta name="description" content="${esc(desc)}">
 <link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="${asset('base.css')}"><link rel="stylesheet" href="${asset('style.css')}"></head>
 <body><header class="top"><a class="brand" href="/"><img src="/favicon.svg" alt="">shapez.io&nbsp;Wiki</a>
-<nav>${NAV.map(([h, l]) => `<a href="${h}">${l}</a>`).join('')}${SISTERS.map(([h, l]) => `<a class="sister" href="${h}">${l}&nbsp;Wiki&nbsp;↗</a>`).join('')}</nav>
+<nav>${NAV.map(([h, l]) => `<a href="${h}">${l}</a>`).join('')}<a class="wikis" href="${WIKIS_NAV[0]}">${WIKIS_NAV[1]}</a></nav>
 <div class="search"><input id="q" type="search" placeholder="Search…  ( / )" autocomplete="off"><div id="results"></div></div></header>
 <main>${crumbs.length ? `<div class="crumbs">${crumbs.map(([h, l]) => h ? `<a href="${h}">${esc(l)}</a>` : `<span>${esc(l)}</span>`).join(' › ')}</div>` : ''}${body}</main>
-<footer>Generated from shapez.io <b>${esc(data.version)}</b>${data.commit ? ` (<a href="https://github.com/tobspr-games/shapez.io/tree/${esc(data.commit)}">${esc(data.commit.slice(0, 7))}</a>)` : ''} game source · built ${new Date().toISOString().slice(0, 10)} · not affiliated with tobspr Games<br>Sister wikis: ${SISTERS.map(([h, l]) => `<a href="${h}">${l}</a>`).join(' · ')}</footer>
+<footer>Generated from shapez.io <b>${esc(data.version)}</b>${data.commit ? ` (<a href="https://github.com/tobspr-games/shapez.io/tree/${esc(data.commit)}">${esc(data.commit.slice(0, 7))}</a>)` : ''} game source · built ${new Date().toISOString().slice(0, 10)} · not affiliated with tobspr Games · ${wikisFooterLink()}</footer>
 <script src="${asset('app.js')}" defer></script>${scripts}</body></html>`;
 }
 function write(rel, html) {
@@ -207,5 +206,6 @@ for (const f of ['base.css', 'style.css', 'app.js', 'shape.js', 'lab.js']) fs.co
 fs.copyFileSync(path.join(ROOT, 'assets/logo.png'), path.join(OUT, 'logo.png'));
 fs.copyFileSync(path.join(ROOT, 'assets/icon.svg'), path.join(OUT, 'favicon.svg'));
 home(); buildingsIndex(); for (const b of B) buildingPage(b); levelsPage(); upgradesPage(); shapesPage(); labPage(); tipsPage(); searchIndex();
+write('wikis/index.html', page({ title: 'Wikis', desc: 'The other self-hosted game wikis.', crumbs: [['/', 'Home'], [null, 'Wikis']], body: wikisBody('shapez') }));
 write('404.html', page({ title: 'Not found', body: `<section class="notfound"><h1>Not found</h1><p>${shapeLink('----CuCu', 96)}</p><p>That page was cut in half. Try the search above, or go <a href="/">home</a>.</p></section>` }));
 console.log(`site: ${B.length} buildings, ${data.levels.length} levels → ${OUT}`);
