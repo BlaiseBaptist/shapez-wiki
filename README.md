@@ -29,14 +29,14 @@ An ad-free shapez.io reference generated from the game's own source, in the styl
 - `packages/wiki-serve/target/release/wiki-serve [port] [root] [host]` (Rust, `packages/wiki-serve`, built by `build.sh`) serves `build/site` (defaults: 8750, `build/site`, 127.0.0.1 or `BIND_HOST`). GET/HEAD only, no
   directory listings or dotfiles, security headers. Any other port or non-loopback host turns on the dev theme in `hosting/dev-theme.css` (`--dev` /
   `--prod` force it). The default port is in `hosting/serve.conf`.
-- `./deploy.sh` fast-forwards to `origin/main`, runs `build.sh`, installs or kickstarts `com.blaise.shapez-wiki.serve` and checks
+- `./deploy.sh` fast-forwards to `origin/main`, runs `build.sh`, installs the systemd units from `hosting/`, restarts `shapez-wiki.service` and checks
   `127.0.0.1:8750`.
 
 ## Hosting
 
-- launchd jobs in `hosting/`: `com.blaise.shapez-wiki.serve` (the server on 127.0.0.1:8750) and `com.blaise.shapez-wiki.build`
+- systemd user units on war, from `hosting/`: `shapez-wiki.service` (the server on 127.0.0.1:8750) and `shapez-wiki-build.timer`
   (nightly rebuild at 06:17).
-- This wiki is its own userspace Tailscale node (`com.blaise.tailscaled-shapez`, state in `~/.local/state/ts-shapez`). Its Funnel
+- This wiki is its own userspace Tailscale node (`wiki-tailscaled@shapez.service` on war, from mindustry-wiki, state in `~/.local/state/ts-shapez`). Its Funnel
   points straight at the server.
 - The [Factorio README](https://github.com/BlaiseBaptist/factorio-wiki#hosting-one-tailscale-node-per-wiki) lists every wiki's
   node and port.

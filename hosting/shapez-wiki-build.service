@@ -1,0 +1,10 @@
+[Unit]
+Description=Rebuild the shapez.io wiki
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/shapez-wiki
+Environment=PATH=%h/.local/share/t3-node/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=%h/shapez-wiki/build.sh
+Nice=10
